@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +11,8 @@ export default function EmailAuthScreen() {
   const { colors } = useTheme();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   
   // Form fields
   const [email, setEmail] = useState('');
@@ -24,28 +25,33 @@ export default function EmailAuthScreen() {
   };
 
   const handleSubmit = async () => {
+    setError('');
+    setSuccess('');
+    
     // Validation
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      setError('Veuillez remplir tous les champs');
       return;
     }
     
     if (!validateEmail(email)) {
-      Alert.alert('Erreur', 'Email invalide');
+      setError('Email invalide');
       return;
     }
     
     if (password.length < 6) {
-      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
+      setError('Le mot de passe doit contenir au moins 6 caractères');
       return;
     }
     
     if (!isLogin && !name.trim()) {
-      Alert.alert('Erreur', 'Veuillez entrer votre nom');
+      setError('Veuillez entrer votre nom');
       return;
     }
 
     setLoading(true);
+    setSuccess(isLogin ? 'Connexion en cours...' : 'Création du compte...');
+    
     try {
       let response;
       
@@ -68,13 +74,18 @@ export default function EmailAuthScreen() {
       // Update API headers
       api.defaults.headers.common['Authorization'] = `Bearer ${session_token}`;
       
+      setSuccess('Succès ! Redirection...');
+      
       // Navigate to app
-      router.replace('/(tabs)');
+      setTimeout(() => {
+        router.replace('/(tabs)');
+      }, 500);
       
     } catch (error: any) {
       console.error('Auth error:', error);
-      const message = error.response?.data?.detail || 'Une erreur est survenue';
-      Alert.alert('Erreur', message);
+      const message = error.response?.data?.detail || 'Une erreur est survenue. Vérifiez votre connexion.';
+      setError(message);
+      setSuccess('');
     } finally {
       setLoading(false);
     }
@@ -86,7 +97,11 @@ export default function EmailAuthScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent} 
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -106,6 +121,21 @@ export default function EmailAuthScreen() {
             </Text>
           </View>
 
+          {/* Error/Success Messages */}
+          {error ? (
+            <View style={[styles.messageBox, styles.errorBox]}>
+              <Ionicons name="alert-circle" size={20} color="#DC2626" />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+          
+          {success ? (
+            <View style={[styles.messageBox, styles.successBox]}>
+              <Ionicons name="checkmark-circle" size={20} color="#16A34A" />
+              <Text style={styles.successText}>{success}</Text>
+            </View>
+          ) : null}
+
           {/* Form */}
           <View style={styles.form}>
             {!isLogin && (
@@ -118,7 +148,7 @@ export default function EmailAuthScreen() {
                     placeholder="Votre nom"
                     placeholderTextColor={colors.textSecondary}
                     value={name}
-                    onChangeText={setName}
+                    onChangeText={(text) => { setName(text); setError(''); }}
                     autoCapitalize="words"
                   />
                 </View>
@@ -134,7 +164,7 @@ export default function EmailAuthScreen() {
                   placeholder="votre@email.com"
                   placeholderTextColor={colors.textSecondary}
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => { setEmail(text); setError(''); }}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -148,10 +178,10 @@ export default function EmailAuthScreen() {
                 <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
                 <TextInput
                   style={[styles.input, { color: colors.text }]}
-                  placeholder="••••••••"
+                  placeholder="Minimum 6 caractères"
                   placeholderTextColor={colors.textSecondary}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(text) => { setPassword(text); setError(''); }}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                 />
@@ -165,17 +195,9 @@ export default function EmailAuthScreen() {
               </View>
             </View>
 
-            {isLogin && (
-              <TouchableOpacity style={styles.forgotPassword}>
-                <Text style={[styles.forgotPasswordText, { color: colors.primary }]}>
-                  Mot de passe oublié ?
-                </Text>
-              </TouchableOpacity>
-            )}
-
             {/* Submit Button */}
             <TouchableOpacity
-              style={[styles.submitButton, { backgroundColor: colors.primary }]}
+              style={[styles.submitButton, { backgroundColor: colors.primary, opacity: loading ? 0.7 : 1 }]}
               onPress={handleSubmit}
               disabled={loading}
             >
@@ -193,13 +215,16 @@ export default function EmailAuthScreen() {
               <Text style={[styles.toggleText, { color: colors.textSecondary }]}>
                 {isLogin ? "Pas encore de compte ?" : "Déjà un compte ?"}
               </Text>
-              <TouchableOpacity onPress={() => setIsLogin(!isLogin)}>
+              <TouchableOpacity onPress={() => { setIsLogin(!isLogin); setError(''); setSuccess(''); }}>
                 <Text style={[styles.toggleLink, { color: colors.primary }]}>
                   {isLogin ? "S'inscrire" : "Se connecter"}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
+          
+          {/* Spacer for keyboard */}
+          <View style={{ height: 100 }} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -223,7 +248,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titleContainer: {
-    marginBottom: 32,
+    marginBottom: 24,
   },
   title: {
     fontSize: 28,
@@ -233,6 +258,30 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     lineHeight: 22,
+  },
+  messageBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 16,
+    gap: 10,
+  },
+  errorBox: {
+    backgroundColor: '#FEE2E2',
+  },
+  successBox: {
+    backgroundColor: '#DCFCE7',
+  },
+  errorText: {
+    color: '#DC2626',
+    fontSize: 14,
+    flex: 1,
+  },
+  successText: {
+    color: '#16A34A',
+    fontSize: 14,
+    flex: 1,
   },
   form: {
     gap: 20,
@@ -256,14 +305,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-  },
-  forgotPassword: {
-    alignSelf: 'flex-end',
-    marginTop: -8,
-  },
-  forgotPasswordText: {
-    fontSize: 14,
-    fontWeight: '500',
   },
   submitButton: {
     paddingVertical: 16,
