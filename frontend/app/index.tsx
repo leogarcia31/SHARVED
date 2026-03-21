@@ -176,7 +176,7 @@ export default function Index() {
 
           <TouchableOpacity
             style={[styles.button, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}
-            onPress={() => {/* TODO: Email login */}}
+            onPress={() => router.push('/email-auth')}
           >
             <Ionicons name="mail-outline" size={24} color={colors.text} />
             <Text style={[styles.buttonText, { color: colors.text }]}>Continuer avec Email</Text>

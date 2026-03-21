@@ -14,6 +14,7 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
+            <Stack.Screen name="email-auth" />
             <Stack.Screen name="auth/callback" />
             <Stack.Screen name="(tabs)" />
           </Stack>

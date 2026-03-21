@@ -6,11 +6,13 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
 import httpx
+import hashlib
+import secrets
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -277,6 +279,120 @@ async def exchange_session(request: Request, response: Response):
     # Get updated user
     user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
     
+    return {"user": user_doc, "session_token": session_token}
+
+# ===================== EMAIL AUTH ENDPOINTS =====================
+
+class EmailRegister(BaseModel):
+    email: str
+    password: str
+    name: str
+
+class EmailLogin(BaseModel):
+    email: str
+    password: str
+
+def hash_password(password: str) -> str:
+    """Hash password with salt"""
+    salt = "sharved_salt_2024"
+    return hashlib.sha256(f"{password}{salt}".encode()).hexdigest()
+
+@api_router.post("/auth/register")
+async def register_email(data: EmailRegister, response: Response):
+    """Register with email/password"""
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email déjà utilisé")
+    
+    # Create user
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    password_hash = hash_password(data.password)
+    
+    new_user = {
+        "user_id": user_id,
+        "email": data.email,
+        "name": data.name,
+        "picture": None,
+        "bio": "",
+        "total_items": 0,
+        "total_collection_value": 0.0,
+        "password_hash": password_hash,
+        "auth_provider": "email",
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.users.insert_one(new_user)
+    
+    # Create session
+    session_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    session = UserSession(
+        user_id=user_id,
+        session_token=session_token,
+        expires_at=expires_at
+    )
+    await db.user_sessions.insert_one(session.model_dump())
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60
+    )
+    
+    # Return user without password
+    user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0, "password_hash": 0})
+    return {"user": user_doc, "session_token": session_token}
+
+@api_router.post("/auth/login")
+async def login_email(data: EmailLogin, response: Response):
+    """Login with email/password"""
+    # Find user
+    user_doc = await db.users.find_one({"email": data.email}, {"_id": 0})
+    
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Email ou mot de passe incorrect")
+    
+    # Check password
+    password_hash = hash_password(data.password)
+    if user_doc.get("password_hash") != password_hash:
+        raise HTTPException(status_code=401, detail="Email ou mot de passe incorrect")
+    
+    user_id = user_doc["user_id"]
+    
+    # Delete old sessions
+    await db.user_sessions.delete_many({"user_id": user_id})
+    
+    # Create new session
+    session_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    session = UserSession(
+        user_id=user_id,
+        session_token=session_token,
+        expires_at=expires_at
+    )
+    await db.user_sessions.insert_one(session.model_dump())
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60
+    )
+    
+    # Return user without password
+    del user_doc["password_hash"]
     return {"user": user_doc, "session_token": session_token}
 
 @api_router.get("/auth/me")
