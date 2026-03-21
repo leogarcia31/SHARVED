@@ -1,22 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
+import * as Linking from 'expo-linking';
 
 const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
+// Warm up browser for faster auth
+WebBrowser.maybeCompleteAuthSession();
+
 export default function Index() {
   const router = useRouter();
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, processSessionId } = useAuth();
   const { colors } = useTheme();
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [authLoading, setAuthLoading] = useState(false);
+  const hasProcessedSession = useRef(false);
 
   useEffect(() => {
     const checkAuth = async () => {
-      // Wait for auth check to complete
       if (!isLoading) {
         if (isAuthenticated && user) {
           router.replace('/(tabs)');
@@ -27,17 +33,91 @@ export default function Index() {
     checkAuth();
   }, [isLoading, isAuthenticated, user]);
 
-  const handleGoogleLogin = () => {
-    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-    const redirectUrl = `${EXPO_PUBLIC_BACKEND_URL}/auth/callback`;
-    const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
-    router.push(authUrl as any);
+  // Handle web callback - check URL hash on load (ONCE)
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && !hasProcessedSession.current) {
+      const hash = window.location.hash;
+      if (hash.includes('session_id=')) {
+        hasProcessedSession.current = true;
+        setAuthLoading(true);
+        
+        const sessionId = hash.split('session_id=')[1]?.split('&')[0];
+        if (sessionId) {
+          console.log('Web callback - processing session_id');
+          
+          // Clear the hash immediately
+          window.history.replaceState(null, '', window.location.pathname);
+          
+          processSessionId(sessionId)
+            .then(() => {
+              console.log('Session processed successfully');
+              router.replace('/(tabs)');
+            })
+            .catch((error) => {
+              console.error('Web auth error:', error);
+              setAuthLoading(false);
+            });
+        } else {
+          setAuthLoading(false);
+        }
+      }
+    }
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    try {
+      setAuthLoading(true);
+      
+      // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+      let redirectUrl: string;
+      
+      if (Platform.OS === 'web') {
+        redirectUrl = window.location.origin;
+      } else {
+        redirectUrl = Linking.createURL('/');
+      }
+      
+      const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+      console.log('Opening auth URL:', authUrl);
+      
+      if (Platform.OS === 'web') {
+        window.location.href = authUrl;
+      } else {
+        const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
+        console.log('WebBrowser result:', result);
+        
+        if (result.type === 'success' && result.url) {
+          const url = result.url;
+          let sessionId = null;
+          
+          if (url.includes('#session_id=')) {
+            sessionId = url.split('#session_id=')[1]?.split('&')[0];
+          } else if (url.includes('session_id=')) {
+            sessionId = url.split('session_id=')[1]?.split('&')[0];
+          }
+          
+          if (sessionId) {
+            await processSessionId(sessionId);
+            router.replace('/(tabs)');
+          }
+        }
+        setAuthLoading(false);
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setAuthLoading(false);
+    }
   };
 
-  if (checkingAuth || isLoading) {
+  if (checkingAuth || isLoading || authLoading) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
+        {authLoading && (
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+            Connexion en cours...
+          </Text>
+        )}
       </View>
     );
   }
@@ -80,6 +160,7 @@ export default function Index() {
           <TouchableOpacity
             style={[styles.button, styles.googleButton]}
             onPress={handleGoogleLogin}
+            disabled={authLoading}
           >
             <Ionicons name="logo-google" size={24} color="#FFFFFF" />
             <Text style={styles.buttonText}>Continuer avec Google</Text>
@@ -128,6 +209,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
   },
   content: {
     flex: 1,

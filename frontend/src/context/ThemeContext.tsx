@@ -1,6 +1,39 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
+
+// Storage abstraction for web/native
+const storage = {
+  getItem: async (key: string): Promise<string | null> => {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem(key);
+      }
+      return null;
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.getItem(key);
+  },
+  setItem: async (key: string, value: string): Promise<void> => {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(key, value);
+      }
+      return;
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.setItem(key, value);
+  },
+  removeItem: async (key: string): Promise<void> => {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(key);
+      }
+      return;
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.removeItem(key);
+  },
+};
 
 interface Colors {
   primary: string;
@@ -50,7 +83,6 @@ const darkColors: Colors = {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const systemColorScheme = useColorScheme();
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -59,11 +91,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const loadThemePreference = async () => {
     try {
-      const savedTheme = await AsyncStorage.getItem('theme');
+      const savedTheme = await storage.getItem('theme');
       if (savedTheme !== null) {
         setIsDark(savedTheme === 'dark');
       } else {
-        // Default to light theme as requested
         setIsDark(false);
       }
     } catch (error) {
@@ -75,7 +106,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const newIsDark = !isDark;
     setIsDark(newIsDark);
     try {
-      await AsyncStorage.setItem('theme', newIsDark ? 'dark' : 'light');
+      await storage.setItem('theme', newIsDark ? 'dark' : 'light');
     } catch (error) {
       console.log('Error saving theme preference:', error);
     }

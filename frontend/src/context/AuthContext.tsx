@@ -1,6 +1,33 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { api } from '../services/api';
+
+// Storage abstraction for web/native
+const storage = {
+  getItem: async (key: string): Promise<string | null> => {
+    if (Platform.OS === 'web') {
+      return localStorage.getItem(key);
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.getItem(key);
+  },
+  setItem: async (key: string, value: string): Promise<void> => {
+    if (Platform.OS === 'web') {
+      localStorage.setItem(key, value);
+      return;
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.setItem(key, value);
+  },
+  removeItem: async (key: string): Promise<void> => {
+    if (Platform.OS === 'web') {
+      localStorage.removeItem(key);
+      return;
+    }
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+    return AsyncStorage.removeItem(key);
+  },
+};
 
 interface User {
   user_id: string;
@@ -31,11 +58,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const checkAuth = useCallback(async () => {
     try {
-      // Check if we have a stored session token
-      const sessionToken = await AsyncStorage.getItem('session_token');
+      const sessionToken = await storage.getItem('session_token');
       
       if (sessionToken) {
-        // Verify with backend
         const response = await api.get('/auth/me', {
           headers: { Authorization: `Bearer ${sessionToken}` }
         });
@@ -43,8 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (error) {
       console.log('Auth check failed:', error);
-      // Clear invalid session
-      await AsyncStorage.removeItem('session_token');
+      await storage.removeItem('session_token');
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -57,16 +81,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const processSessionId = async (sessionId: string) => {
     try {
+      console.log('Processing session ID:', sessionId);
       const response = await api.post('/auth/session', { session_id: sessionId });
       const { user: userData, session_token } = response.data;
       
-      // Store session token
-      await AsyncStorage.setItem('session_token', session_token);
-      
-      // Update API default headers
+      await storage.setItem('session_token', session_token);
       api.defaults.headers.common['Authorization'] = `Bearer ${session_token}`;
       
       setUser(userData);
+      console.log('User logged in:', userData);
     } catch (error) {
       console.error('Process session error:', error);
       throw error;
@@ -83,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.log('Logout error:', error);
     } finally {
-      await AsyncStorage.removeItem('session_token');
+      await storage.removeItem('session_token');
       delete api.defaults.headers.common['Authorization'];
       setUser(null);
     }
