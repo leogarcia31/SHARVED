@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, RefreshControl, ActivityIndicator, Animated, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../src/context/ThemeContext';
 import { useAuth } from '../../src/context/AuthContext';
 import { api } from '../../src/services/api';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const { width } = Dimensions.get('window');
 
 interface Post {
   id: string;
@@ -29,6 +32,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   const fetchPosts = useCallback(async () => {
     try {
@@ -80,29 +84,54 @@ export default function HomeScreen() {
     }
   };
 
-  const renderPost = ({ item }: { item: Post }) => (
-    <View style={[styles.postCard, { backgroundColor: colors.card }]}>
+  const formatTimeAgo = (date: string) => {
+    const now = new Date();
+    const postDate = new Date(date);
+    const diff = Math.floor((now.getTime() - postDate.getTime()) / 1000);
+    
+    if (diff < 60) return 'À l\'instant';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)}j`;
+    return postDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  };
+
+  const renderPost = ({ item, index }: { item: Post; index: number }) => (
+    <Animated.View 
+      style={[
+        styles.postCard, 
+        { 
+          backgroundColor: colors.card,
+          shadowColor: colors.text,
+        }
+      ]}
+    >
       {/* Header */}
       <View style={styles.postHeader}>
-        <View style={styles.userInfo}>
+        <TouchableOpacity style={styles.userInfo}>
           {item.user?.picture ? (
             <Image source={{ uri: item.user.picture }} style={styles.avatar} />
           ) : (
-            <View style={[styles.avatarPlaceholder, { backgroundColor: colors.primaryLight }]}>
-              <Ionicons name="person" size={20} color={colors.primary} />
-            </View>
+            <LinearGradient
+              colors={colors.primaryGradient}
+              style={styles.avatarGradient}
+            >
+              <Text style={styles.avatarInitial}>
+                {item.user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </Text>
+            </LinearGradient>
           )}
-          <View>
+          <View style={styles.userMeta}>
             <Text style={[styles.userName, { color: colors.text }]}>
-              {item.user?.name || 'Utilisateur'}
+              {item.user?.name || 'Collectionneur'}
             </Text>
-            <Text style={[styles.postDate, { color: colors.textSecondary }]}>
-              {new Date(item.created_at).toLocaleDateString('fr-FR')}
+            <Text style={[styles.postTime, { color: colors.textTertiary }]}>
+              {formatTimeAgo(item.created_at)}
             </Text>
           </View>
-        </View>
-        <TouchableOpacity>
-          <Ionicons name="ellipsis-horizontal" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.moreButton, { backgroundColor: colors.backgroundSecondary }]}>
+          <Ionicons name="ellipsis-horizontal" size={18} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -115,25 +144,36 @@ export default function HomeScreen() {
 
       {/* Image */}
       {item.images && item.images.length > 0 && (
-        <Image
-          source={{ uri: item.images[0].startsWith('data:') ? item.images[0] : `data:image/jpeg;base64,${item.images[0]}` }}
-          style={styles.postImage}
-          resizeMode="cover"
-        />
+        <View style={styles.imageContainer}>
+          <Image
+            source={{ uri: item.images[0].startsWith('data:') ? item.images[0] : `data:image/jpeg;base64,${item.images[0]}` }}
+            style={styles.postImage}
+            resizeMode="cover"
+          />
+        </View>
       )}
 
-      {/* Item preview if shared */}
+      {/* Item Preview Card */}
       {item.item && (
-        <View style={[styles.itemPreview, { backgroundColor: colors.background }]}>
-          <View style={styles.itemInfo}>
-            <Text style={[styles.itemName, { color: colors.text }]}>{item.item.name}</Text>
-            <Text style={[styles.itemValue, { color: colors.primary }]}>
-              {item.item.current_value?.toFixed(2)} €
-            </Text>
+        <View style={[styles.itemPreview, { backgroundColor: colors.backgroundSecondary }]}>
+          <View style={styles.itemPreviewContent}>
+            <View style={[styles.itemIcon, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="diamond" size={18} color={colors.primary} />
+            </View>
+            <View style={styles.itemInfo}>
+              <Text style={[styles.itemName, { color: colors.text }]} numberOfLines={1}>
+                {item.item.name}
+              </Text>
+              <Text style={[styles.itemCategory, { color: colors.textTertiary }]}>
+                {item.item.category}
+              </Text>
+            </View>
+            <View style={styles.itemValue}>
+              <Text style={[styles.itemPrice, { color: colors.primary }]}>
+                {item.item.current_value?.toFixed(0)}€
+              </Text>
+            </View>
           </View>
-          <TouchableOpacity style={[styles.viewButton, { backgroundColor: colors.primary }]}>
-            <Text style={styles.viewButtonText}>Voir</Text>
-          </TouchableOpacity>
         </View>
       )}
 
@@ -143,41 +183,130 @@ export default function HomeScreen() {
           style={styles.actionButton}
           onPress={() => handleLike(item.id)}
         >
-          <Ionicons 
-            name={likedPosts.has(item.id) ? "heart" : "heart-outline"} 
-            size={24} 
-            color={likedPosts.has(item.id) ? "#EF4444" : colors.textSecondary} 
-          />
-          <Text style={[styles.actionText, { color: colors.textSecondary }]}>
-            {item.likes_count}
-          </Text>
+          <Animated.View>
+            <Ionicons 
+              name={likedPosts.has(item.id) ? "heart" : "heart-outline"} 
+              size={24} 
+              color={likedPosts.has(item.id) ? colors.accent1 : colors.textSecondary} 
+            />
+          </Animated.View>
+          {item.likes_count > 0 && (
+            <Text style={[styles.actionCount, { color: colors.textSecondary }]}>
+              {item.likes_count}
+            </Text>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton}>
           <Ionicons name="chatbubble-outline" size={22} color={colors.textSecondary} />
-          <Text style={[styles.actionText, { color: colors.textSecondary }]}>
-            {item.comments_count}
-          </Text>
+          {item.comments_count > 0 && (
+            <Text style={[styles.actionCount, { color: colors.textSecondary }]}>
+              {item.comments_count}
+            </Text>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton}>
-          <Ionicons name="share-outline" size={24} color={colors.textSecondary} />
+          <Ionicons name="paper-plane-outline" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
+
+        <View style={{ flex: 1 }} />
 
         <TouchableOpacity style={styles.actionButton}>
           <Ionicons name="bookmark-outline" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
+    </Animated.View>
+  );
+
+  const renderHeader = () => (
+    <View style={[styles.header, { backgroundColor: colors.backgroundSecondary }]}>
+      <Text style={[styles.headerTitle, { color: colors.text }]}>Sharved</Text>
+      <View style={styles.headerActions}>
+        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.background }]}>
+          <Ionicons name="notifications-outline" size={22} color={colors.text} />
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.background }]}>
+          <Ionicons name="chatbubbles-outline" size={22} color={colors.text} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const renderStories = () => (
+    <View style={[styles.storiesContainer, { backgroundColor: colors.backgroundSecondary }]}>
+      <FlatList
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        data={[{ id: 'add', isAdd: true }, ...posts.slice(0, 8)]}
+        keyExtractor={(item, index) => item.id || index.toString()}
+        contentContainerStyle={styles.storiesContent}
+        renderItem={({ item }) => (
+          item.isAdd ? (
+            <TouchableOpacity style={styles.storyItem}>
+              <LinearGradient
+                colors={colors.primaryGradient}
+                style={styles.storyRing}
+              >
+                <View style={[styles.storyInner, { backgroundColor: colors.backgroundSecondary }]}>
+                  <Ionicons name="add" size={28} color={colors.primary} />
+                </View>
+              </LinearGradient>
+              <Text style={[styles.storyName, { color: colors.textSecondary }]} numberOfLines={1}>
+                Votre story
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.storyItem}>
+              <LinearGradient
+                colors={['#FF3B30', '#FF9500', '#FFCC00']}
+                style={styles.storyRing}
+              >
+                <View style={[styles.storyInner, { backgroundColor: colors.backgroundSecondary }]}>
+                  {item.user?.picture ? (
+                    <Image source={{ uri: item.user.picture }} style={styles.storyAvatar} />
+                  ) : (
+                    <LinearGradient
+                      colors={colors.primaryGradient}
+                      style={styles.storyAvatarPlaceholder}
+                    >
+                      <Text style={styles.storyInitial}>
+                        {item.user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </Text>
+                    </LinearGradient>
+                  )}
+                </View>
+              </LinearGradient>
+              <Text style={[styles.storyName, { color: colors.textSecondary }]} numberOfLines={1}>
+                {item.user?.name?.split(' ')[0] || 'User'}
+              </Text>
+            </TouchableOpacity>
+          )
+        )}
+      />
     </View>
   );
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Ionicons name="newspaper-outline" size={64} color={colors.textSecondary} />
-      <Text style={[styles.emptyTitle, { color: colors.text }]}>Aucun post</Text>
-      <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-        Soyez le premier à partager votre collection !
+      <View style={[styles.emptyIcon, { backgroundColor: colors.primaryLight }]}>
+        <Ionicons name="newspaper-outline" size={48} color={colors.primary} />
+      </View>
+      <Text style={[styles.emptyTitle, { color: colors.text }]}>Aucune publication</Text>
+      <Text style={[styles.emptySubtitle, { color: colors.textTertiary }]}>
+        Soyez le premier à partager votre collection avec la communauté !
       </Text>
+      <TouchableOpacity style={styles.emptyButton}>
+        <LinearGradient
+          colors={colors.primaryGradient}
+          style={styles.emptyButtonGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        >
+          <Ionicons name="add" size={20} color="#FFFFFF" />
+          <Text style={styles.emptyButtonText}>Créer une publication</Text>
+        </LinearGradient>
+      </TouchableOpacity>
     </View>
   );
 
@@ -193,30 +322,28 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Sharved</Text>
-        <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerButton}>
-            <Ionicons name="notifications-outline" size={24} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerButton}>
-            <Ionicons name="chatbubbles-outline" size={24} color={colors.text} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Feed */}
-      <FlatList
+      {renderHeader()}
+      
+      <Animated.FlatList
         data={posts}
         renderItem={renderPost}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={renderStories}
         contentContainerStyle={styles.feedContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh} 
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
         ListEmptyComponent={renderEmptyState}
         showsVerticalScrollIndicator={false}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
       />
     </SafeAreaView>
   );
@@ -235,28 +362,83 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   headerActions: {
     flexDirection: 'row',
-    gap: 16,
+    gap: 10,
   },
   headerButton: {
-    padding: 4,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  storiesContainer: {
+    paddingVertical: 16,
+    marginBottom: 8,
+  },
+  storiesContent: {
+    paddingHorizontal: 16,
+    gap: 14,
+  },
+  storyItem: {
+    alignItems: 'center',
+    width: 72,
+  },
+  storyRing: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    padding: 3,
+  },
+  storyInner: {
+    flex: 1,
+    borderRadius: 19,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  storyAvatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+  },
+  storyAvatarPlaceholder: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  storyInitial: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  storyName: {
+    fontSize: 11,
+    marginTop: 6,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   feedContent: {
-    paddingVertical: 8,
+    paddingBottom: 100,
   },
   postCard: {
     marginHorizontal: 16,
-    marginVertical: 8,
-    borderRadius: 16,
+    marginBottom: 16,
+    borderRadius: 24,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
     overflow: 'hidden',
   },
   postHeader: {
@@ -268,95 +450,150 @@ const styles = StyleSheet.create({
   userInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    flex: 1,
   },
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 14,
   },
-  avatarPlaceholder: {
+  avatarGradient: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  avatarInitial: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  userMeta: {
+    marginLeft: 12,
+  },
   userName: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
   },
-  postDate: {
-    fontSize: 12,
+  postTime: {
+    fontSize: 13,
     marginTop: 2,
+  },
+  moreButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   postContent: {
     paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingBottom: 14,
     fontSize: 15,
     lineHeight: 22,
+    fontWeight: '400',
+  },
+  imageContainer: {
+    marginHorizontal: 12,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   postImage: {
     width: '100%',
-    height: 300,
+    height: 280,
   },
   itemPreview: {
+    margin: 12,
+    borderRadius: 16,
+    padding: 14,
+  },
+  itemPreviewContent: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    margin: 16,
-    padding: 12,
+  },
+  itemIcon: {
+    width: 40,
+    height: 40,
     borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   itemInfo: {
     flex: 1,
+    marginLeft: 12,
   },
   itemName: {
     fontSize: 15,
     fontWeight: '600',
   },
+  itemCategory: {
+    fontSize: 13,
+    marginTop: 2,
+  },
   itemValue: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginTop: 4,
+    alignItems: 'flex-end',
   },
-  viewButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  viewButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+  itemPrice: {
+    fontSize: 18,
+    fontWeight: '800',
   },
   postActions: {
     flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 24,
+    paddingVertical: 14,
+    gap: 20,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  actionText: {
+  actionCount: {
     fontSize: 14,
+    fontWeight: '600',
   },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 100,
+    paddingHorizontal: 40,
+    paddingTop: 80,
+  },
+  emptyIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginTop: 16,
+    fontSize: 22,
+    fontWeight: '700',
+    marginBottom: 8,
   },
   emptySubtitle: {
-    fontSize: 14,
-    marginTop: 8,
+    fontSize: 15,
     textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+  },
+  emptyButton: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  emptyButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    gap: 8,
+  },
+  emptyButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

@@ -23,29 +23,46 @@ const storage = {
     const AsyncStorage = require('@react-native-async-storage/async-storage').default;
     return AsyncStorage.setItem(key, value);
   },
-  removeItem: async (key: string): Promise<void> => {
-    if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(key);
-      }
-      return;
-    }
-    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-    return AsyncStorage.removeItem(key);
-  },
 };
 
 interface Colors {
+  // Primary palette
   primary: string;
+  primaryGradient: string[];
   primaryLight: string;
+  primaryDark: string;
+  
+  // Backgrounds
   background: string;
+  backgroundSecondary: string;
   card: string;
+  cardElevated: string;
+  
+  // Text
   text: string;
   textSecondary: string;
+  textTertiary: string;
+  
+  // Borders & Dividers
   border: string;
+  divider: string;
+  
+  // Status colors
   success: string;
+  successLight: string;
   warning: string;
+  warningLight: string;
   error: string;
+  errorLight: string;
+  
+  // Special
+  overlay: string;
+  shimmer: string;
+  
+  // Accent colors
+  accent1: string;
+  accent2: string;
+  accent3: string;
 }
 
 interface ThemeContextType {
@@ -54,30 +71,86 @@ interface ThemeContextType {
   colors: Colors;
 }
 
+// Modern Light Theme - iOS 18 / Material You inspired
 const lightColors: Colors = {
-  primary: '#2563EB',
-  primaryLight: '#DBEAFE',
-  background: '#F5F7FA',
+  // Primary - Vibrant Blue
+  primary: '#0A84FF',
+  primaryGradient: ['#0A84FF', '#5E5CE6'],
+  primaryLight: '#E8F4FF',
+  primaryDark: '#0066CC',
+  
+  // Backgrounds - Clean whites with subtle warmth
+  background: '#F2F2F7',
+  backgroundSecondary: '#FFFFFF',
   card: '#FFFFFF',
-  text: '#1F2937',
-  textSecondary: '#6B7280',
-  border: '#E5E7EB',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  error: '#EF4444',
+  cardElevated: '#FFFFFF',
+  
+  // Text - High contrast
+  text: '#000000',
+  textSecondary: '#3C3C43',
+  textTertiary: '#8E8E93',
+  
+  // Borders
+  border: '#E5E5EA',
+  divider: '#C6C6C8',
+  
+  // Status
+  success: '#34C759',
+  successLight: '#E8F9ED',
+  warning: '#FF9500',
+  warningLight: '#FFF4E5',
+  error: '#FF3B30',
+  errorLight: '#FFEBE9',
+  
+  // Special
+  overlay: 'rgba(0,0,0,0.4)',
+  shimmer: '#F0F0F5',
+  
+  // Accents
+  accent1: '#FF2D55',
+  accent2: '#AF52DE',
+  accent3: '#5AC8FA',
 };
 
+// Modern Dark Theme
 const darkColors: Colors = {
-  primary: '#3B82F6',
-  primaryLight: '#1E3A5F',
-  background: '#0F172A',
-  card: '#1E293B',
-  text: '#F1F5F9',
-  textSecondary: '#94A3B8',
-  border: '#334155',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  error: '#EF4444',
+  // Primary
+  primary: '#0A84FF',
+  primaryGradient: ['#0A84FF', '#5E5CE6'],
+  primaryLight: '#1C3A5F',
+  primaryDark: '#409CFF',
+  
+  // Backgrounds
+  background: '#000000',
+  backgroundSecondary: '#1C1C1E',
+  card: '#1C1C1E',
+  cardElevated: '#2C2C2E',
+  
+  // Text
+  text: '#FFFFFF',
+  textSecondary: '#EBEBF5',
+  textTertiary: '#8E8E93',
+  
+  // Borders
+  border: '#38383A',
+  divider: '#48484A',
+  
+  // Status
+  success: '#30D158',
+  successLight: '#1A3D2A',
+  warning: '#FF9F0A',
+  warningLight: '#3D3019',
+  error: '#FF453A',
+  errorLight: '#3D1F1D',
+  
+  // Special
+  overlay: 'rgba(0,0,0,0.6)',
+  shimmer: '#2C2C2E',
+  
+  // Accents
+  accent1: '#FF375F',
+  accent2: '#BF5AF2',
+  accent3: '#64D2FF',
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
