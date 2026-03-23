@@ -17,6 +17,14 @@ export default function RootLayout() {
             <Stack.Screen name="email-auth" />
             <Stack.Screen name="auth/callback" />
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="notifications" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="messages" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="chat" />
+            <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="help" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="story-viewer" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           </Stack>
         </AuthProvider>
       </ThemeProvider>

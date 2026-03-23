@@ -223,10 +223,16 @@ export default function HomeScreen() {
     <View style={[styles.header, { backgroundColor: colors.backgroundSecondary }]}>
       <Text style={[styles.headerTitle, { color: colors.text }]}>Sharved</Text>
       <View style={styles.headerActions}>
-        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.background }]}>
+        <TouchableOpacity 
+          style={[styles.headerButton, { backgroundColor: colors.background }]}
+          onPress={() => router.push('/notifications')}
+        >
           <Ionicons name="notifications-outline" size={22} color={colors.text} />
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.background }]}>
+        <TouchableOpacity 
+          style={[styles.headerButton, { backgroundColor: colors.background }]}
+          onPress={() => router.push('/messages')}
+        >
           <Ionicons name="chatbubbles-outline" size={22} color={colors.text} />
         </TouchableOpacity>
       </View>
