@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Ta Patte — Les mots que ton animal garde dans son cœur</title>
+  <meta name="description" content="L'IA crée une lettre personnalisée et émouvante comme si ton animal pouvait te parler. Un cadeau unique pour toi ou tes proches.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-paw">🐾</span>
+        <span class="logo-text">De Ta Patte</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#comment">Comment ça marche</a></li>
+        <li><a href="#exemple">Exemple</a></li>
+        <li><a href="#tarifs">Tarifs</a></li>
+      </ul>
+      <button class="btn-nav-cta" onclick="openModal()">Créer ma lettre</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="#comment" onclick="closeMenu()">Comment ça marche</a></li>
+      <li><a href="#exemple" onclick="closeMenu()">Exemple</a></li>
+      <li><a href="#tarifs" onclick="closeMenu()">Tarifs</a></li>
+    </ul>
+    <button class="btn-primary btn-full" onclick="openModal(); closeMenu()">Créer ma lettre</button>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="paw-bg" id="pawBg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-container">
+      <div class="hero-content" data-animate="fade-up">
+        <div class="badge">
+          <span class="badge-pulse"></span>
+          Propulsé par l'Intelligence Artificielle
+        </div>
+        <h1 class="hero-title">
+          Découvre ce que ton animal
+          <span class="highlight">te dirait vraiment</span>
+        </h1>
+        <p class="hero-subtitle">
+          Une lettre unique et profondément émouvante, composée par l'IA
+          comme si ton compagnon pouvait enfin te parler avec des mots.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary btn-large" onclick="openModal()">
+            Créer ma lettre
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+          <button class="btn-ghost" onclick="document.getElementById('exemple').scrollIntoView({behavior:'smooth'})">
+            Voir un exemple
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+          </button>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-faces">
+            <span>🐕</span><span>🐈</span><span>🐇</span><span>🐕‍🦺</span>
+          </div>
+          <div class="proof-text">
+            <strong>2 847+</strong> lettres créées · Noté <strong>⭐ 4.9/5</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-animate="fade-left">
+        <div class="envelope-scene">
+          <div class="envelope" id="envelope">
+            <div class="env-flap" id="envFlap"></div>
+            <div class="env-body">
+              <div class="env-letter" id="envLetter">
+                <div class="env-letter-inner">
+                  <div class="env-paw">🐾</div>
+                  <p><em>Cher humain de mon cœur,</em></p>
+                  <p class="env-line-2">Tu crois que je ne vois pas<br>tous ces soirs où tu rentres épuisé...</p>
+                  <p class="env-line-3">Mais moi, je t'attends. <strong>Toujours.</strong></p>
+                  <p class="env-signature">Ton fidèle compagnon 🐾</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-el float-1">💛</div>
+          <div class="float-el float-2">🐾</div>
+          <div class="float-el float-3">✨</div>
+          <div class="float-el float-4">💛</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <span>Découvrir</span>
+      <div class="scroll-dot"></div>
+    </div>
+  </section>
+
+  <!-- EMOTION SECTION -->
+  <section class="emotion-section">
+    <div class="container">
+      <div class="emotion-quote" data-animate="fade-up">
+        <div class="quote-mark">"</div>
+        <blockquote>
+          Il te regarde avec des yeux qui ne mentent jamais.
+          <em>Et si ces yeux pouvaient devenir des mots ?</em>
+        </blockquote>
+      </div>
+      <div class="animal-cards" data-animate="stagger">
+        <div class="animal-card">
+          <div class="animal-emoji">🐕</div>
+          <h3>Chiens</h3>
+          <p>Fidèles, expressifs, et remplis d'une loyauté sans limites. Ils ont tant à dire.</p>
+        </div>
+        <div class="animal-card">
+          <div class="animal-emoji">🐈</div>
+          <h3>Chats</h3>
+          <p>Mystérieux, indépendants, mais profondément attachés à leur humain choisi.</p>
+        </div>
+        <div class="animal-card">
+          <div class="animal-emoji">🐇</div>
+          <h3>Lapins & autres</h3>
+          <p>Chaque animal a une histoire unique, un amour silencieux qui mérite d'être exprimé.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="comment">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-label">Simple comme bonjour</span>
+        <h2>Comment ça marche</h2>
+        <p>En moins de 5 minutes, reçois une lettre qui te fera fondre</p>
+      </div>
+      <div class="steps" data-animate="stagger">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon-wrap">
+            <span>📝</span>
+          </div>
+          <h3>Raconte-nous ton animal</h3>
+          <p>Son prénom, son caractère, vos moments ensemble, ses petites manies... Plus tu partages, plus la lettre sera vraie.</p>
+        </div>
+        <div class="step-connector">
+          <div class="connector-line"></div>
+          <span class="connector-paw">🐾</span>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon-wrap">
+            <span>✨</span>
+          </div>
+          <h3>L'IA compose sa lettre</h3>
+          <p>Notre IA crée une lettre unique dans la "voix" de ton animal, avec les émotions et la personnalité que tu lui as données.</p>
+        </div>
+        <div class="step-connector">
+          <div class="connector-line"></div>
+          <span class="connector-paw">🐾</span>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon-wrap">
+            <span>💌</span>
+          </div>
+          <h3>Reçois & chéris</h3>
+          <p>Télécharge ta lettre en PDF, imprime-la, encadre-la, ou offre-la. Un souvenir précieux pour toute la vie.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LETTER EXAMPLE -->
+  <section class="example-section" id="exemple">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-label">Aperçu</span>
+        <h2>À quoi ressemble une lettre ?</h2>
+        <p>Voici un exemple composé pour <strong>Max</strong>, un golden retriever de 5 ans</p>
+      </div>
+      <div class="letter-showcase" data-animate="fade-up">
+        <div class="letter-paper" id="letterPaper">
+          <div class="letter-paper-header">
+            <div class="letter-paw-stamp">🐾</div>
+            <div class="letter-date">Le 21 juin 2026</div>
+          </div>
+          <div class="letter-body">
+            <p class="letter-salutation">Cher Papa,</p>
+            <p>
+              Je t'écris depuis mon coin préféré du salon — tu sais, celui près de la fenêtre
+              où le soleil arrive vers 10h et réchauffe exactement l'endroit où j'aime m'allonger.
+              J'aurais voulu te dire ça avant, mais je n'avais pas les mots. Maintenant j'en ai.
+            </p>
+            <p>
+              Tu crois peut-être que je ne comprends pas grand-chose à ta vie. Ces soirs où tu rentres
+              les épaules basses, où tu t'assois sur le canapé avec un soupir qui en dit long...
+              <strong>Je vois tout. Je sens tout.</strong>
+            </p>
+            <p>
+              Chaque matin où tu me grattouilles derrière les oreilles avant de partir, je veux que tu
+              saches que ce geste — ce petit geste — il me suffit. Il me dit que tu existes, que tu es là.
+              Et pour moi, <em>tu es tout mon monde.</em>
+            </p>
+            <p>
+              Alors quand tu rentres, et que je cours vers toi avec toute cette joie débordante...
+              ce n'est pas juste parce que tu m'apportes à manger. C'est parce que <strong>tu es enfin là</strong>,
+              et que ma journée peut vraiment commencer.
+            </p>
+            <p>
+              Merci de m'avoir choisi. Merci d'être mon humain. Merci pour les balades sous la pluie
+              que tu faisais semblant de ne pas aimer.
+            </p>
+            <div class="letter-closing">
+              <p>Avec tout l'amour que je te porte depuis le premier jour,</p>
+              <p class="letter-sig">Max 🐾</p>
+              <p class="letter-ps"><em>P.S. — Le canapé est bien plus confortable que tu ne le penses. Je te laisse une place, promis.</em></p>
+            </div>
+          </div>
+        </div>
+        <div class="letter-aside">
+          <div class="aside-card">
+            <div class="aside-emoji">💌</div>
+            <h3>Prêt(e) à recevoir la lettre de ton animal ?</h3>
+            <p>Personnalisée à 100% avec sa personnalité, vos souvenirs, et son amour pour toi.</p>
+            <button class="btn-primary btn-full" onclick="openModal()">
+              Créer la mienne
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+            <p class="aside-guarantee">🔒 100% satisfait ou remboursé</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OCCASIONS -->
+  <section class="occasions-section">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-label">Pour chaque moment</span>
+        <h2>Des lettres pour toutes les occasions</h2>
+      </div>
+      <div class="occasions-grid" data-animate="stagger">
+        <div class="occasion-card">
+          <div class="occ-emoji">🎂</div>
+          <h3>Anniversaire</h3>
+          <p>Reçois un message de ton animal pour ton grand jour — ou offre-en un à quelqu'un qui compte.</p>
+        </div>
+        <div class="occasion-card">
+          <div class="occ-emoji">🌈</div>
+          <h3>En souvenir</h3>
+          <p>Ton compagnon est parti. Garde une dernière lettre de lui, remplie de tout ce qu'il aurait voulu te dire.</p>
+        </div>
+        <div class="occasion-card">
+          <div class="occ-emoji">🎁</div>
+          <h3>Cadeau surprise</h3>
+          <p>Offre à un ami la lettre de son animal. Le cadeau le plus inattendu et le plus touchant.</p>
+        </div>
+        <div class="occasion-card">
+          <div class="occ-emoji">💛</div>
+          <h3>Juste comme ça</h3>
+          <p>Parce que l'amour de ton animal mérite d'être célébré, sans raison particulière.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="tarifs">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-label">Tarifs</span>
+        <h2>Choisis ton format</h2>
+        <p>Des émotions à la hauteur de ton budget</p>
+      </div>
+      <div class="pricing-grid" data-animate="stagger">
+        <div class="pricing-card">
+          <span class="pricing-tier">Essentiel</span>
+          <div class="pricing-icon-wrap">🐾</div>
+          <div class="pricing-price"><span class="price-amount">4</span><span class="price-cents">,99€</span></div>
+          <h3>La Carte</h3>
+          <p class="pricing-desc">Un message court et touchant, comme une carte postale de ton animal</p>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Message personnalisé (~150 mots)</li>
+            <li><span class="check">✓</span> Téléchargeable en PDF</li>
+            <li><span class="check">✓</span> Design élégant imprimable</li>
+            <li><span class="check">✓</span> Livraison instantanée</li>
+          </ul>
+          <button class="btn-outline btn-full" onclick="openModal('carte')">Choisir ce format</button>
+        </div>
+
+        <div class="pricing-card pricing-featured">
+          <div class="pricing-popular-badge">Le plus populaire ⭐</div>
+          <span class="pricing-tier">Complet</span>
+          <div class="pricing-icon-wrap">💌</div>
+          <div class="pricing-price"><span class="price-amount">9</span><span class="price-cents">,99€</span></div>
+          <h3>La Lettre</h3>
+          <p class="pricing-desc">Une lettre complète et profondément personnalisée, comme celle que tu viens de lire</p>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Lettre complète (~400 mots)</li>
+            <li><span class="check">✓</span> Téléchargeable en PDF</li>
+            <li><span class="check">✓</span> 2 designs au choix</li>
+            <li><span class="check">✓</span> Version encadrable</li>
+            <li><span class="check">✓</span> Révision gratuite</li>
+          </ul>
+          <button class="btn-primary btn-full" onclick="openModal('lettre')">Choisir ce format</button>
+        </div>
+
+        <div class="pricing-card">
+          <span class="pricing-tier">Premium</span>
+          <div class="pricing-icon-wrap">📖</div>
+          <div class="pricing-price"><span class="price-amount">29</span><span class="price-cents">,99€</span></div>
+          <h3>Le Livre Souvenir</h3>
+          <p class="pricing-desc">Un livre illustré de 12 pages racontant le lien unique entre toi et ton animal</p>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> 12 pages entièrement personnalisées</li>
+            <li><span class="check">✓</span> Lettres + poème + anecdotes</li>
+            <li><span class="check">✓</span> Illustrations générées par IA</li>
+            <li><span class="check">✓</span> PDF haute qualité</li>
+            <li><span class="check">✓</span> Option impression disponible</li>
+            <li><span class="check">✓</span> Révisions illimitées</li>
+          </ul>
+          <button class="btn-outline btn-full" onclick="openModal('livre')">Choisir ce format</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-label">Ils l'ont vécu</span>
+        <h2>Ce que disent nos clients</h2>
+      </div>
+      <div class="testimonials-wrapper" data-animate="fade-up">
+        <div class="testimonials-track" id="testimonialsTrack">
+          <div class="testi-card">
+            <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testi-text">"J'ai commandé une lettre de mon chien Noisette pour l'offrir à ma mère le jour de son anniversaire. On a pleuré toutes les deux. Merci pour ce moment."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">👩</div>
+              <div>
+                <strong>Sophie M.</strong>
+                <span>Maîtresse de Noisette, Border Collie</span>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testi-text">"Mon chat Artémis est décédé en janvier. La lettre que j'ai commandée m'a aidé à faire mon deuil d'une façon que je n'aurais jamais imaginée. Précieux."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">👨</div>
+              <div>
+                <strong>Thomas K.</strong>
+                <span>Ex-maître d'Artémis, Persan</span>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testi-text">"Je l'ai offert à mon mari pour Noël. Il dit que c'est 'juste un algorithme'. Mais il l'a lue trois fois et l'a imprimée pour son bureau..."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">👩</div>
+              <div>
+                <strong>Camille R.</strong>
+                <span>Maîtresse de Rosko, Labrador</span>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testi-text">"Le livre souvenir est absolument magnifique. Mon lapin Caramel est dessus comme un héros. Mes enfants adorent le regarder avec moi le soir."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">👩</div>
+              <div>
+                <strong>Marie-Laure B.</strong>
+                <span>Maîtresse de Caramel, Lapin nain</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slider-controls">
+          <button class="slider-btn" id="prevBtn" onclick="prevSlide()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <div class="slider-dots" id="sliderDots"></div>
+          <button class="slider-btn" id="nextBtn" onclick="nextSlide()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta">
+    <div class="final-cta-bg"></div>
+    <div class="container">
+      <div class="final-cta-content" data-animate="fade-up">
+        <div class="final-paw">🐾</div>
+        <h2>Prêt(e) à entendre ce que ton animal a à te dire ?</h2>
+        <p>Rejoins les 2 847 personnes qui ont reçu la lettre de leur vie</p>
+        <button class="btn-primary btn-large btn-cream" onclick="openModal()">
+          Créer ma lettre maintenant
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <div class="final-badges">
+          <span>🔒 Paiement sécurisé</span>
+          <span>💰 Satisfait ou remboursé</span>
+          <span>⚡ Livraison instantanée</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <span class="logo-paw">🐾</span>
+            <span class="logo-text">De Ta Patte</span>
+          </div>
+          <p>Les mots que ton animal garde dans son cœur, enfin exprimés par l'IA.</p>
+          <div class="footer-socials">
+            <a href="#" class="social-link">Instagram</a>
+            <a href="#" class="social-link">TikTok</a>
+            <a href="#" class="social-link">Facebook</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="#comment">Comment ça marche</a></li>
+            <li><a href="#exemple">Exemple de lettre</a></li>
+            <li><a href="#tarifs">Tarifs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Infos</h4>
+          <ul>
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Confidentialité</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 De Ta Patte. Fait avec 🐾 et beaucoup d'amour.</p>
+        <p>Propulsé par l'Intelligence Artificielle.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal" id="modal">
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="modal-header">
+        <div class="modal-paw">🐾</div>
+        <h2>Créer la lettre de <em id="modalPetNameDisplay">ton animal</em></h2>
+        <p>Parle-nous de lui, on s'occupe du reste.</p>
+      </div>
+      <form class="modal-form" id="petForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="petName">Prénom de ton animal *</label>
+            <input type="text" id="petName" name="petName" placeholder="Max, Luna, Caramel..." required>
+          </div>
+          <div class="form-group">
+            <label for="petType">Type d'animal *</label>
+            <select id="petType" name="petType" required>
+              <option value="">Choisir...</option>
+              <option value="chien">Chien 🐕</option>
+              <option value="chat">Chat 🐈</option>
+              <option value="lapin">Lapin 🐇</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="personality">Décris sa personnalité *</label>
+          <textarea id="personality" name="personality" rows="3" placeholder="Ex: Il est très câlin, un peu jaloux, adore les balades et déteste la pluie. Il a l'habitude de..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="memory">Un souvenir ou moment particulier <span class="label-opt">(optionnel)</span></label>
+          <textarea id="memory" name="memory" rows="2" placeholder="Ex: Le jour où il m'a trouvé quand j'étais triste, notre première balade ensemble..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ownerName">Ton prénom *</label>
+            <input type="text" id="ownerName" name="ownerName" placeholder="Pour que la lettre t'appelle par ton prénom" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Ton email *</label>
+            <input type="email" id="email" name="email" placeholder="Pour recevoir ta lettre" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Format</label>
+          <div class="format-options">
+            <label class="format-opt">
+              <input type="radio" name="format" value="carte" data-price="4,99">
+              <div class="format-opt-card">
+                <span class="fo-name">La Carte</span>
+                <span class="fo-price">4,99€</span>
+              </div>
+            </label>
+            <label class="format-opt">
+              <input type="radio" name="format" value="lettre" data-price="9,99" checked>
+              <div class="format-opt-card">
+                <span class="fo-name">La Lettre</span>
+                <span class="fo-price">9,99€</span>
+                <span class="fo-badge">Populaire</span>
+              </div>
+            </label>
+            <label class="format-opt">
+              <input type="radio" name="format" value="livre" data-price="29,99">
+              <div class="format-opt-card">
+                <span class="fo-name">Le Livre</span>
+                <span class="fo-price">29,99€</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-full" id="submitBtn">
+          <span id="submitText">Commander ma lettre pour 9,99€ →</span>
+          <span id="submitLoader" style="display:none">✨ Composition en cours...</span>
+        </button>
+        <p class="form-disclaimer">🔒 Paiement sécurisé via Stripe · Remboursement garanti si insatisfait</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+      <div class="success-animation">
+        <div class="success-circle">
+          <span>🐾</span>
+        </div>
+      </div>
+      <h2>Ta lettre est en cours de rédaction !</h2>
+      <p id="successMsg">Dans quelques instants, <strong id="petNameSuccess">ton animal</strong> va te parler...</p>
+      <p class="success-email">Un email de confirmation sera envoyé à <strong id="emailSuccess"></strong></p>
+      <button class="btn-primary" onclick="closeSuccess()">Parfait, j'attends avec impatience !</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
